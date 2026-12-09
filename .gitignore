@@ -1,0 +1,28 @@
+# Checkpoints (*.pt / *.pth) ARE tracked in this repo, via Git LFS (see .gitattributes) --
+# do not ignore them here.
+*.zip
+*.importing
+*.partial
+*.ckpt
+# Locally generated training/inference artifacts, raw data, environments and credentials
+/data/
+/uploads/
+/outputs/
+/results/
+/runs/
+/website/models/
+/website/uploads/
+/website/outputs/
+/.venv/
+/venv/
+/.env
+.env.*
+*.dcm
+*.dicom
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

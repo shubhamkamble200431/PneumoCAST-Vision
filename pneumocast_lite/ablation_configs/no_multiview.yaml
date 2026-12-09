@@ -1,0 +1,121 @@
+# Further param-reduction ablation on PneumoCAST-Lite (19.95M baseline): pneumocast_lite_no_multiview
+# Change vs PneumoCAST-Lite baseline: {'multi_view': False}
+experiment: pneumocast_lite_no_multiview
+output_root: runs
+seeds:
+- 42
+- 123
+- 2026
+data:
+  data_dir: data/prepared/size_512
+  image_size: 512
+  max_per_split: null
+model:
+  encoder: tf_efficientnet_b4.ns_jft_in1k
+  pretrained: true
+  multi_view: false
+  decoder_channels:
+  - 256
+  - 128
+  - 64
+  - 32
+  - 16
+  use_gct: false
+  gct_dim: 256
+  gct_depth: 2
+  gct_heads: 8
+  use_attention: true
+  use_scse: true
+  use_boundary: true
+  use_cls_head: true
+  deep_supervision: false
+  dropout: 0.1
+loss:
+  bce_weight: 1.0
+  dice_weight: 1.0
+  pixel_pos_weight: null
+  deep_supervision_weight: 0.4
+  deep_supervision_scales:
+  - 0.4
+  - 0.3
+  - 0.2
+  - 0.1
+  boundary_weight: 0.3
+  boundary_pos_weight: 5.0
+  cls_weight: 0.3
+augment:
+  hflip_p: 0.5
+  affine_p: 0.8
+  rotate: 10
+  scale_min: 0.9
+  scale_max: 1.15
+  shift: 0.06
+  brightness_contrast_p: 0.5
+  brightness: 0.1
+  contrast: 0.2
+  gamma_p: 0.3
+  gamma_min: 0.7
+  gamma_max: 1.5
+  blur_p: 0.1
+  noise_p: 0.15
+train:
+  epochs: 40
+  batch_size: 8
+  grad_accum: 1
+  lr: 0.0003
+  encoder_lr: 0.0001
+  weight_decay: 0.0001
+  warmup_epochs: 1
+  min_lr_ratio: 0.01
+  clip_grad: 1.0
+  ema: true
+  ema_decay: 0.999
+  amp: auto
+  pos_frac_start: 0.6
+  pos_frac_end: 0.3
+  select_metric: dice_imagewise_tuned
+  early_stop_patience: 12
+  num_workers: auto
+  device: auto
+  deterministic: false
+eval:
+  batch_size: 8
+  tta: true
+  postprocess_grid:
+    pixel_thrs:
+    - 0.3
+    - 0.35
+    - 0.4
+    - 0.45
+    - 0.5
+    - 0.55
+    - 0.6
+    - 0.65
+    - 0.7
+    gate_thrs:
+    - 0.0
+    - 0.2
+    - 0.25
+    - 0.3
+    - 0.35
+    - 0.4
+    - 0.45
+    - 0.5
+    - 0.55
+    - 0.6
+    - 0.65
+    - 0.7
+    - 0.75
+    - 0.8
+    - 0.85
+    gate_modes:
+    - cls
+    - max
+    - mean
+    min_areas_1024:
+    - 0
+    - 512
+    - 1024
+    - 2048
+    - 3072
+    - 4096

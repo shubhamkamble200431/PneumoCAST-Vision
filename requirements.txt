@@ -1,0 +1,15 @@
+# Training/evaluation code (baseline_models/, pneumocast/, pneumocast_lite/).
+# Install PyTorch FIRST using the command from https://pytorch.org/get-started/locally/
+# (pick your OS, pip, and your CUDA version), then install the rest with:
+#     pip install -r requirements.txt
+#
+# The website/ app has its own, separate requirements.txt -- see website/README.md.
+timm>=0.9.16
+segmentation-models-pytorch>=0.3.3
+numpy>=1.23
+pandas>=1.5
+opencv-python>=4.7
+pydicom>=2.4
+pillow>=9.0
+pyyaml>=6.0
+tqdm>=4.64

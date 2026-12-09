@@ -1,0 +1,15 @@
+# One recipe per model. Legacy mapping: M1=ptxsegnet, M2=unet_resnet50, M3=unet_effnetb4,
+# M4=unet_resnet34, M5=unetpp_resnet34, M6=manet_resnet34 (called "nnU-Net" in the old results), M7=unet_effnetb0.
+seeds: [42, 43, 44]
+val_fraction: 0.15          # carved out of the dataset's train/ folder (stratified, depends on seed)
+threshold_grid: [0.3, 0.4, 0.5, 0.6, 0.7]
+min_area_grid_512: [0, 100, 500, 2000]   # pixels at 512x512 reference, scaled by (size/512)^2
+loss: bce_dice
+models:
+  ptxsegnet:       {legacy: M1, size: 512, batch_size: 4, epochs: 25, lr: 1.0e-4, norm: unit,      pretrained: false, est_mem_gb: 14}
+  unet_resnet50:   {legacy: M2, size: 512, batch_size: 8, epochs: 25, lr: 1.0e-4, norm: imagenet3, pretrained: true,  est_mem_gb: 6}
+  unet_effnetb4:   {legacy: M3, size: 512, batch_size: 8, epochs: 25, lr: 1.0e-4, norm: imagenet3, pretrained: true,  est_mem_gb: 12}
+  unet_resnet34:   {legacy: M4, size: 256, batch_size: 8, epochs: 10, lr: 1.0e-4, norm: imagenet3, pretrained: true,  est_mem_gb: 2}
+  unetpp_resnet34: {legacy: M5, size: 256, batch_size: 8, epochs: 10, lr: 1.0e-4, norm: imagenet3, pretrained: true,  est_mem_gb: 3}
+  manet_resnet34:  {legacy: M6, size: 256, batch_size: 8, epochs: 10, lr: 1.0e-4, norm: imagenet3, pretrained: true,  est_mem_gb: 2.5}
+  unet_effnetb0:   {legacy: M7, size: 512, batch_size: 8, epochs: 25, lr: 1.0e-4, norm: imagenet1, pretrained: true,  est_mem_gb: 4}

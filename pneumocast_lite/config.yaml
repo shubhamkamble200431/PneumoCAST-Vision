@@ -1,0 +1,116 @@
+# ===================================================================
+# PneumoCAST-Lite ("lite"): a lighter, data-driven redesign of PneumoCAST.
+#
+# Built from two sources of evidence already collected on this exact dataset/split:
+#   1. The 7-model original FYP pipeline: EfficientNet-B4 (unet_effnetb4, legacy M3) was
+#      the strongest *lightweight* pretrained-encoder model (2nd best of 7, Dice 0.8551),
+#      beating the heavier ResNet50 encoder -- so it replaces PneumoCAST's SE-ResNeXt50 (25.5M
+#      encoder params) with timm EfficientNet-B4 (16.7M encoder params), a ~34% cut on
+#      the single biggest param sink, using the Noisy-Student weights (tf_efficientnet_b4
+#      is a known strong transfer encoder for this exact SIIM-ACR competition).
+#   2. PneumoCAST's own 6-component ablation study (6 ablations x 3 seeds, logged in
+#      FYP/results/summary/all_models_mean_var.txt):
+#        - use_gct=false:          Dice_img 0.8608 (vs 0.8598 full), Dice_pos 0.4389 (vs
+#          0.4365 full) -- removing GCT *improved* both, while it was the single heaviest
+#          decoder-side component (2.63M params). Dropped here.
+#        - deep_supervision=false: Dice_img 0.8617, Dice_pos 0.4515 (vs 0.4365) -- the
+#          single best standalone change of all 6 ablations, on both metrics. Dropped here.
+#        - use_attention=false:    Dice_pos fell to 0.4211 (worse) -- attention gates (+scSE)
+#          are pulling their weight. Kept.
+#        - use_cls_head=false:     Dice_pos fell to 0.4193, case F1 fell to 0.7343 (worse)
+#          -- the CGI gate is pulling its weight. Kept.
+#        - multi_view=false:       Dice_img rose to 0.8638 (best of all) but Dice_pos fell
+#          to 0.4188 and recall fell to 0.6161 (worse) -- MVIE costs 0 extra params (same
+#          3-channel input shape either way) and helps the clinically-relevant positive-only
+#          Dice and recall, so it is kept despite not helping the easily-inflated image-wise
+#          number.
+#        - use_boundary=false:     a wash (Dice_img -0.0010, Dice_pos +0.0059) and the head
+#          itself costs ~7K params either way. Kept for the boundary sharpening it was built
+#          for; this is the one component kept on judgment rather than a clear metric win.
+#   Net effect (measured via check_setup.py): 19.9M total parameters vs PneumoCAST's 41.0M (~51%
+#   lighter) -- the cut is larger than just encoder+GCT params alone, because every decoder
+#   stage's input width is sized off the encoder's channel counts, so a smaller encoder
+#   shrinks the whole decoder too. Every ablation dropped here *individually improved* both
+#   Dice variants on this dataset -- this config combines those two drops rather than
+#   guessing new ones, on top of the lighter encoder.
+# ===================================================================
+experiment: pneumocast_lite
+output_root: runs
+seeds: [42, 123, 2026]
+
+data:
+  data_dir: data/prepared/size_512
+  image_size: 512
+  max_per_split: null
+
+model:
+  encoder: tf_efficientnet_b4.ns_jft_in1k   # 16.7M params vs seresnext50_32x4d's 25.5M
+  pretrained: true
+  multi_view: true          # kept: free (same input shape), helps Dice_pos/recall
+  decoder_channels: [256, 128, 64, 32, 16]
+  use_gct: false             # dropped: heaviest decoder component, ablation showed it hurts
+  gct_dim: 256
+  gct_depth: 2
+  gct_heads: 8
+  use_attention: true        # kept: ablation showed removing it hurts Dice_pos
+  use_scse: true
+  use_boundary: true         # kept: near-neutral in the ablation, cheap (~7K params)
+  use_cls_head: true         # kept: ablation showed removing it hurts Dice_pos and F1
+  deep_supervision: false    # dropped: single best standalone ablation improvement
+  dropout: 0.1
+
+loss:
+  bce_weight: 1.0
+  dice_weight: 1.0
+  pixel_pos_weight: null
+  deep_supervision_weight: 0.4       # unused, deep_supervision is off
+  deep_supervision_scales: [0.4, 0.3, 0.2, 0.1]
+  boundary_weight: 0.3
+  boundary_pos_weight: 5.0
+  cls_weight: 0.3
+
+augment:
+  hflip_p: 0.5
+  affine_p: 0.8
+  rotate: 10
+  scale_min: 0.9
+  scale_max: 1.15
+  shift: 0.06
+  brightness_contrast_p: 0.5
+  brightness: 0.1
+  contrast: 0.2
+  gamma_p: 0.3
+  gamma_min: 0.7
+  gamma_max: 1.5
+  blur_p: 0.1
+  noise_p: 0.15
+
+train:
+  epochs: 40
+  batch_size: 8              # overridden at launch to the batch size calibrated for this GPU
+  grad_accum: 1
+  lr: 3.0e-4
+  encoder_lr: 1.0e-4
+  weight_decay: 1.0e-4
+  warmup_epochs: 1
+  min_lr_ratio: 0.01
+  clip_grad: 1.0
+  ema: true
+  ema_decay: 0.999
+  amp: auto
+  pos_frac_start: 0.6
+  pos_frac_end: 0.3
+  select_metric: dice_imagewise_tuned
+  early_stop_patience: 12
+  num_workers: auto
+  device: auto
+  deterministic: false
+
+eval:
+  batch_size: 8               # overridden at launch
+  tta: true
+  postprocess_grid:
+    pixel_thrs: [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70]
+    gate_thrs: [0.0, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85]
+    gate_modes: [cls, max, mean]
+    min_areas_1024: [0, 512, 1024, 2048, 3072, 4096]

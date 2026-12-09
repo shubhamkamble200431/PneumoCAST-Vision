@@ -1,0 +1,23 @@
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+python-multipart>=0.0.18
+numpy>=1.26,<3
+Pillow>=10.4
+opencv-python-headless>=4.10
+# Install PyTorch separately (see README.md).
+
+# Original v3 implementation
+timm>=1.0,<2
+pandas>=2.0,<4
+PyYAML>=6.0
+tqdm>=4.60
+# torchvision must match your installed torch; see installation steps.
+
+# Reference ResNet-34 models
+segmentation-models-pytorch>=0.3.3,<0.6
+
+# Optional GPU power/energy monitoring; CPU mode still works.
+nvidia-ml-py>=12
+
+# Isolated process memory sampling
+psutil>=5.9

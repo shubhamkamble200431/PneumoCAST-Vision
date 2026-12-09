@@ -1,0 +1,110 @@
+[
+  {
+    "id": "pneumocast_lite",
+    "name": "PneumoCAST-Lite",
+    "description": "EfficientNetV2 RW-T \u00b7 seed 2026 \u00b7 512 \u00d7 512",
+    "kind": "python",
+    "adapter": "adapters.ptx_pneumocast_core",
+    "checkpoint": "models/pneumocast_lite_checkpoint/seed_2026_best.pt",
+    "enabled": true,
+    "unavailable_reason": "Missing selected checkpoint. Run install_selected_models.py (expected seed_2026_best.pt).",
+    "operating_point": "Default unless matching tuned results supplied",
+    "selected_seed": 2026
+  },
+  {
+    "id": "pneumocast",
+    "name": "PneumoCAST",
+    "description": "SE-ResNeXt50 \u00b7 seed 2026 \u00b7 512 \u00d7 512",
+    "kind": "python",
+    "adapter": "adapters.ptx_pneumocast_core",
+    "checkpoint": "models/pneumocast/best_seed/best.pt",
+    "enabled": true,
+    "unavailable_reason": "Missing selected checkpoint. Run install_selected_models.py (expected pneumocast_seed2026_best.pt).",
+    "operating_point": "Validation-tuned settings \u00b7 pixel 0.5 \u00b7 cls gate 0.8 \u00b7 area 512 px",
+    "selected_seed": 2026
+  },
+  {
+    "id": "ptxsegnet_original",
+    "name": "Original PTXSeg-Net",
+    "description": "Supplied best checkpoint \u00b7 seed 44 \u00b7 512 \u00d7 512",
+    "kind": "python",
+    "adapter": "adapters.baseline",
+    "checkpoint": "models/baselines/ptxsegnet/best_seed/best.pth",
+    "enabled": true,
+    "unavailable_reason": "Missing selected checkpoint. Run install_selected_models.py (expected ptxsegnet_seed44_best.pth).",
+    "operating_point": "Validation-tuned settings \u00b7 pixel 0.3 \u00b7 area 500 px",
+    "selected_seed": 44
+  },
+  {
+    "id": "resnet50",
+    "name": "U-Net \u00b7 ResNet-50",
+    "description": "Supplied best checkpoint \u00b7 seed 43 \u00b7 512 \u00d7 512",
+    "kind": "python",
+    "adapter": "adapters.baseline",
+    "checkpoint": "models/baselines/unet_resnet50/best_seed/best.pth",
+    "enabled": true,
+    "unavailable_reason": "Missing selected checkpoint. Run install_selected_models.py (expected unet_resnet50_seed43_best.pth).",
+    "operating_point": "Validation-tuned settings \u00b7 pixel 0.7 \u00b7 area 500 px",
+    "selected_seed": 43
+  },
+  {
+    "id": "effb4",
+    "name": "U-Net \u00b7 EfficientNet-B4",
+    "description": "Supplied best checkpoint \u00b7 seed 43 \u00b7 512 \u00d7 512",
+    "kind": "python",
+    "adapter": "adapters.baseline",
+    "checkpoint": "models/baselines/unet_effnetb4/best_seed/best.pth",
+    "enabled": true,
+    "unavailable_reason": "Missing selected checkpoint. Run install_selected_models.py (expected unet_effnetb4_seed43_best.pth).",
+    "operating_point": "Validation-tuned settings \u00b7 pixel 0.3 \u00b7 area 500 px",
+    "selected_seed": 43
+  },
+  {
+    "id": "resnet34",
+    "name": "U-Net \u00b7 ResNet-34",
+    "description": "Supplied best checkpoint \u00b7 seed 43 \u00b7 256 \u00d7 256",
+    "kind": "python",
+    "adapter": "adapters.baseline",
+    "checkpoint": "models/baselines/unet_resnet34/best_seed/best.pth",
+    "enabled": true,
+    "unavailable_reason": "Missing selected checkpoint. Run install_selected_models.py (expected unet_resnet34_seed43_best.pth).",
+    "operating_point": "Validation-tuned settings \u00b7 pixel 0.4 \u00b7 area 500 px",
+    "selected_seed": 43
+  },
+  {
+    "id": "unetpp",
+    "name": "U-Net++ \u00b7 ResNet-34",
+    "description": "Supplied best checkpoint \u00b7 seed 43 \u00b7 256 \u00d7 256",
+    "kind": "python",
+    "adapter": "adapters.baseline",
+    "checkpoint": "models/baselines/unetpp_resnet34/best_seed/best.pth",
+    "enabled": true,
+    "unavailable_reason": "Missing selected checkpoint. Run install_selected_models.py (expected unetpp_resnet34_seed43_best.pth).",
+    "operating_point": "Validation-tuned settings \u00b7 pixel 0.3 \u00b7 area 500 px",
+    "selected_seed": 43
+  },
+  {
+    "id": "manet",
+    "name": "MA-Net \u00b7 ResNet-34",
+    "description": "Supplied best checkpoint \u00b7 seed 43 \u00b7 256 \u00d7 256",
+    "kind": "python",
+    "adapter": "adapters.baseline",
+    "checkpoint": "models/baselines/manet_resnet34/best_seed/best.pth",
+    "enabled": true,
+    "unavailable_reason": "Missing selected checkpoint. Run install_selected_models.py (expected manet_resnet34_seed43_best.pth).",
+    "operating_point": "Validation-tuned settings \u00b7 pixel 0.7 \u00b7 area 500 px",
+    "selected_seed": 43
+  },
+  {
+    "id": "effb0",
+    "name": "U-Net \u00b7 EfficientNet-B0",
+    "description": "Supplied best checkpoint \u00b7 seed 43 \u00b7 512 \u00d7 512",
+    "kind": "python",
+    "adapter": "adapters.baseline",
+    "checkpoint": "models/baselines/unet_effnetb0/best_seed/best.pth",
+    "enabled": true,
+    "unavailable_reason": "Missing selected checkpoint. Run install_selected_models.py (expected unet_effnetb0_seed43_best.pth).",
+    "operating_point": "Validation-tuned settings \u00b7 pixel 0.3 \u00b7 area 500 px",
+    "selected_seed": 43
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "pneumocast_lite",
+    "name": "PneumoCAST-Lite",
+    "destination": "models/pneumocast_lite_checkpoint/seed_2026_best.pt",
+    "filename": "seed_2026_best.pt",
+    "sha256": "4296870058b84260c1a683432afdbf78f791b1aad0adee35bab215d421f68040",
+    "seed": 2026,
+    "bundle": "pneumocast_lite_code_bundle.zip",
+    "member": "pneumocast_lite_code_bundle/pneumocast_lite_checkpoint/seed_2026_best.pt"
+  },
+  {
+    "id": "pneumocast",
+    "name": "PneumoCAST",
+    "destination": "models/pneumocast/best_seed/best.pt",
+    "filename": "pneumocast_seed2026_best.pt",
+    "sha256": "a73226c8fb551b1f2323f450a1e812dd81b11bd53631eb7d274ce753331d6f6c",
+    "seed": 2026,
+    "metadata": "supplied_metadata/pneumocast_seed2026_results.json",
+    "metadata_destination": "models/pneumocast/best_seed/best.results.json"
+  },
+  {
+    "id": "ptxsegnet_original",
+    "name": "Original PTXSeg-Net",
+    "destination": "models/baselines/ptxsegnet/best_seed/best.pth",
+    "filename": "ptxsegnet_seed44_best.pth",
+    "sha256": "c19ad91adc45b1e2474042e5e0a1241a75d5c9e86e989245a0ec6d2d765e0ce7",
+    "seed": 44,
+    "metadata": "supplied_metadata/ptxsegnet_seed44_metrics.json",
+    "metadata_destination": "models/baselines/ptxsegnet/best_seed/metrics.json"
+  },
+  {
+    "id": "resnet50",
+    "name": "U-Net \u00b7 ResNet-50",
+    "destination": "models/baselines/unet_resnet50/best_seed/best.pth",
+    "filename": "unet_resnet50_seed43_best.pth",
+    "sha256": "b6f4a9a960827a7f60f2eeb741e9b3db26c576f96573fd2e4f7ce8dc8ee88610",
+    "seed": 43,
+    "metadata": "supplied_metadata/unet_resnet50_seed43_metrics.json",
+    "metadata_destination": "models/baselines/unet_resnet50/best_seed/metrics.json"
+  },
+  {
+    "id": "effb4",
+    "name": "U-Net \u00b7 EfficientNet-B4",
+    "destination": "models/baselines/unet_effnetb4/best_seed/best.pth",
+    "filename": "unet_effnetb4_seed43_best.pth",
+    "sha256": "92c01ce6d03204ceb1463bb25af468558b64d057042f8a9a98ce0cdc598fb8ba",
+    "seed": 43,
+    "metadata": "supplied_metadata/unet_effnetb4_seed43_metrics.json",
+    "metadata_destination": "models/baselines/unet_effnetb4/best_seed/metrics.json"
+  },
+  {
+    "id": "resnet34",
+    "name": "U-Net \u00b7 ResNet-34",
+    "destination": "models/baselines/unet_resnet34/best_seed/best.pth",
+    "filename": "unet_resnet34_seed43_best.pth",
+    "sha256": "928fb9bac8dcf87d49624a458ddf15e02572cf966171ae75135d698b7544a0fd",
+    "seed": 43,
+    "metadata": "supplied_metadata/unet_resnet34_seed43_metrics.json",
+    "metadata_destination": "models/baselines/unet_resnet34/best_seed/metrics.json"
+  },
+  {
+    "id": "unetpp",
+    "name": "U-Net++ \u00b7 ResNet-34",
+    "destination": "models/baselines/unetpp_resnet34/best_seed/best.pth",
+    "filename": "unetpp_resnet34_seed43_best.pth",
+    "sha256": "7aa0b73a2104dfb10a9f72fd69fb1c890bd701906afb2515d7ba3d421293475c",
+    "seed": 43,
+    "metadata": "supplied_metadata/unetpp_resnet34_seed43_metrics.json",
+    "metadata_destination": "models/baselines/unetpp_resnet34/best_seed/metrics.json"
+  },
+  {
+    "id": "manet",
+    "name": "MA-Net \u00b7 ResNet-34",
+    "destination": "models/baselines/manet_resnet34/best_seed/best.pth",
+    "filename": "manet_resnet34_seed43_best.pth",
+    "sha256": "19234e2567cf6bb70337dcce57a176553a70ae553d048a8fcb6e52b8718f0c5e",
+    "seed": 43,
+    "metadata": "supplied_metadata/manet_resnet34_seed43_metrics.json",
+    "metadata_destination": "models/baselines/manet_resnet34/best_seed/metrics.json"
+  },
+  {
+    "id": "effb0",
+    "name": "U-Net \u00b7 EfficientNet-B0",
+    "destination": "models/baselines/unet_effnetb0/best_seed/best.pth",
+    "filename": "unet_effnetb0_seed43_best.pth",
+    "sha256": "74c882d5e6c0f21a4e662d358b3b8b82791a31909032518818786d23c2e818f3",
+    "seed": 43,
+    "metadata": "supplied_metadata/unet_effnetb0_seed43_metrics.json",
+    "metadata_destination": "models/baselines/unet_effnetb0/best_seed/metrics.json"
+  }
+]

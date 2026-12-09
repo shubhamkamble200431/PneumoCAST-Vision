@@ -1,0 +1,84 @@
+# ===================================================================
+# PneumoCAST : main configuration (recommended, GPU with >= 12 GB)
+# All relative paths are relative to the project folder.
+# ===================================================================
+experiment: pneumocast          # results go to runs/<experiment>/seed_<seed>
+output_root: runs
+seeds: [42, 123, 2026]            # the 3 random seeds used by run_all_seeds.py
+
+data:
+  data_dir: data/prepared/size_512   # folder made by prepare_data.py (contains meta.csv)
+  image_size: 512                    # network input size
+  max_per_split: null                # null = use everything (only set a number for quick tests)
+
+model:
+  encoder: seresnext50_32x4d.racm_in1k   # any timm backbone name works
+  pretrained: true                       # ImageNet weights (downloaded once, then cached)
+  multi_view: true          # MVIE input: raw + CLAHE + high-pass pleural-line channel
+  decoder_channels: [256, 128, 64, 32, 16]
+  use_gct: true             # Global Context Transformer bottleneck
+  gct_dim: 256
+  gct_depth: 2
+  gct_heads: 8
+  use_attention: true       # attention gates on skip connections
+  use_scse: true            # scSE recalibration in decoder blocks
+  use_boundary: true        # Boundary-Aware Refinement head
+  use_cls_head: true        # image-level head for Classification-Gated Inference
+  deep_supervision: true
+  dropout: 0.1
+
+loss:
+  bce_weight: 1.0
+  dice_weight: 1.0
+  pixel_pos_weight: null
+  deep_supervision_weight: 0.4
+  deep_supervision_scales: [0.4, 0.3, 0.2, 0.1]   # finest auxiliary output first
+  boundary_weight: 0.3
+  boundary_pos_weight: 5.0
+  cls_weight: 0.3
+
+augment:
+  hflip_p: 0.5
+  affine_p: 0.8
+  rotate: 10            # degrees
+  scale_min: 0.9
+  scale_max: 1.15
+  shift: 0.06           # fraction of image size
+  brightness_contrast_p: 0.5
+  brightness: 0.1
+  contrast: 0.2
+  gamma_p: 0.3
+  gamma_min: 0.7
+  gamma_max: 1.5
+  blur_p: 0.1
+  noise_p: 0.15
+
+train:
+  epochs: 40
+  batch_size: 8
+  grad_accum: 1             # effective batch = batch_size * grad_accum
+  lr: 3.0e-4                # decoder and heads
+  encoder_lr: 1.0e-4        # pretrained encoder
+  weight_decay: 1.0e-4
+  warmup_epochs: 1
+  min_lr_ratio: 0.01
+  clip_grad: 1.0
+  ema: true
+  ema_decay: 0.999
+  amp: auto                 # auto | bf16 | fp16 | false
+  pos_frac_start: 0.6       # share of positive images per epoch at the start ...
+  pos_frac_end: 0.3         # ... decaying linearly to this value
+  select_metric: dice_imagewise_tuned
+  early_stop_patience: 12   # 0 disables early stopping
+  num_workers: auto         # auto = 4 on Linux, 2 on Windows
+  device: auto              # auto | cuda | cpu
+  deterministic: false
+
+eval:
+  batch_size: 8
+  tta: true                 # horizontal flip test-time augmentation
+  postprocess_grid:         # searched on the validation split only
+    pixel_thrs: [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70]
+    gate_thrs: [0.0, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85]
+    gate_modes: [cls, max, mean]
+    min_areas_1024: [0, 512, 1024, 2048, 3072, 4096]   # in pixels at 1024x1024
