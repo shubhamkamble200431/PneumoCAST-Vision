@@ -83,7 +83,7 @@ def run(model_name, seed, exp, device="cuda"):
         g = torch.Generator(device="cpu"); g.manual_seed(seed * 1000 + ep)
         for xb, yb in D.batches(x, y, tr_idx, bs, shuffle=True, seed=seed * 1000 + ep, drop_last=True):
             xt = prep(xb, cfg["norm"], device); yt = torch.from_numpy(yb).to(device).float().unsqueeze(1)
-            if torch.rand(1, generator=g).item() < 0.5:   # batch-level horizontal flip augmentation
+            if torch.rand(1, generator=g).item() < 0.5:
                 xt, yt = xt.flip(-1), yt.flip(-1)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 out = model(xt)
@@ -104,7 +104,6 @@ def run(model_name, seed, exp, device="cuda"):
         print(f"[{model_name} s{seed}] ep {ep+1}/{epochs} loss {tot/max(nb,1):.4f} val_dice {vm['dice']:.4f} "
               f"val_dice_pos {vm['dice_pos']:.4f} ({time.time()-t0:.0f}s)", flush=True)
 
-    # ---- final evaluation with the best-val checkpoint ----
     model.load_state_dict(torch.load(best_path, map_location=device))
     vprobs = predict_probs(model, x, y, va_idx, cfg, device, bs * 2); vgt = np.asarray(y[va_idx])
     scale = (size / 512) ** 2

@@ -23,7 +23,6 @@ def _sync(device):
 class PneumoCASTAdapter:
     def __init__(self, checkpoint, device):
         self.device = device
-        # Load only the trusted tensor/config dictionary; no arbitrary pickle execution.
         ckpt = torch.load(str(checkpoint), map_location='cpu', weights_only=True)
         cfg = ckpt['config']
         self.model = build_model(cfg['model'], pretrained_override=False)

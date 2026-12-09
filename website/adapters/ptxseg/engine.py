@@ -78,7 +78,6 @@ def forward_probs(models, images, device, amp_dtype, tta=True):
 
 
 def _max_prob(seg):
-    # smoothed maximum: 3x3 average pooling before max removes single-pixel spikes
     sm = F.avg_pool2d(seg[:, None], 3, stride=1, padding=1)[:, 0]
     return sm.flatten(1).max(dim=1).values
 

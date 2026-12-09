@@ -34,7 +34,7 @@ def free_mb():
     return {int(l.split(",")[0]): float(l.split(",")[1]) for l in out.strip().splitlines()}
 
 
-bad_until = {}          # gpu -> time until which it's considered unhealthy
+bad_until = {}
 
 
 def healthy(g):
@@ -45,10 +45,9 @@ def healthy(g):
     return True
 
 
-# queue: seed-major so every model gets seed 1 first, heavy models first within a seed
 order = sorted(exp["models"], key=lambda m: -exp["models"][m]["est_mem_gb"])
 queue = [(m, s) for s in exp["seeds"] for m in order]
-running = {}            # (m,s) -> dict(proc, gpu, t0)
+running = {}
 fails = {}; not_before = {}; last_launch = {}
 log(f"scheduler up. gpus={GPUS} jobs={len(queue)} done={sum(done(m, s) for m, s in queue)}")
 while True:

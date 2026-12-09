@@ -31,7 +31,7 @@ from reported_accuracy import get_reported, match_reported
 
 app = FastAPI(title='PneumoVision', version='3.0')
 registry = Registry()
-lock = threading.Lock()  # serial execution for meaningful single-request measurements
+lock = threading.Lock()
 log = logging.getLogger('pneumovision')
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PIXELS = 4096 * 4096
@@ -73,10 +73,9 @@ def png(arr):
 
 
 def severity(mask):
-    # Only the geometric heuristic from the supplied code; no diagnosis or treatment.
     area = int(mask.sum())
     fraction = 100.0 * area / mask.size
-    estimated = area / (0.4 * mask.size) * 100.0  # original geometric proxy
+    estimated = area / (0.4 * mask.size) * 100.0
     return {'predicted_lesion': bool(area), 'lesion_pixels': area,
             'mask_width': int(mask.shape[1]), 'mask_height': int(mask.shape[0]),
             'image_area_percent': fraction, 'legacy_area_estimate_percent': estimated,
@@ -100,7 +99,6 @@ def predict(adapter, gray):
 def describe(result):
     mask = binary(result['mask'], 'mask')
     measurement = severity(mask)
-    # Optional true lung masks: side identity must come from verified adapter, not image position.
     if 'left_lung_mask' in result and 'right_lung_mask' in result:
         left = binary(result['left_lung_mask'], 'left_lung_mask')
         right = binary(result['right_lung_mask'], 'right_lung_mask')
@@ -108,7 +106,6 @@ def describe(result):
             raise ValueError('Lung masks must align with the lesion mask')
         if np.any(left & right):
             raise ValueError('Lung masks overlap; invalid laterality output')
-        # No implicit assignment: require explicitly supplied lesion-by-side masks.
         if 'left_ptx_mask' in result and 'right_ptx_mask' in result:
             lp = binary(result['left_ptx_mask'], 'left_ptx_mask')
             rp = binary(result['right_ptx_mask'], 'right_ptx_mask')
@@ -130,13 +127,11 @@ def analyze(raw, model_id):
         result, inference_ms = predict(adapter, gray)
         t = time.perf_counter(); mask, measurement = describe(result); measure_ms = ms(t)
         t = time.perf_counter()
-        # Adapter contract: mask is spatially aligned to full original field of view.
         shown = cv2.resize(mask, (gray.shape[1],gray.shape[0]), interpolation=cv2.INTER_NEAREST)
         images = {'original': png(gray), 'mask': png(shown*255)}
         if 'boundary_mask' in result:
             b = binary(result['boundary_mask'], 'boundary_mask')
             images['boundary'] = png(cv2.resize(b, (gray.shape[1],gray.shape[0]), interpolation=cv2.INTER_NEAREST)*255)
-        # Transparent amber overlay for frontend opacity control.
         rgba = np.zeros((*gray.shape,4), dtype=np.uint8)
         rgba[shown.astype(bool)] = [255,170,51,255]
         images['overlay'] = png(rgba)
@@ -175,7 +170,6 @@ def benchmark(raw, model_id, warmup, runs):
                 times.append(elapsed)
                 for key,value in (result.get('stage_timing') or {}).items():
                     stages.setdefault(key,[]).append(value)
-                # Avoid retaining per-image output tensors during the next prediction.
                 del result
             power=monitor.finish(runs)
         finally:
@@ -216,8 +210,6 @@ def benchmark(raw, model_id, warmup, runs):
 
 
 def benchmark_isolated(raw, model_id, warmup, runs):
-    # Release the review model before starting an independent worker. The parent lock
-    # prevents other local requests from running inference while the benchmark runs.
     with lock:
         spec=registry.specs.get(model_id)
         if spec is None or not registry.available(spec): raise ValueError('Model unavailable or unknown')
@@ -300,7 +292,6 @@ async def api_benchmark(file:UploadFile=File(...),model_id:str=Form(...),warmup:
 @app.middleware('http')
 async def prevent_stale_frontend(request, call_next):
     response = await call_next(request)
-    # Local research tool: do not let old HTML or assets survive a code update.
     if request.method == 'GET':
         response.headers['Cache-Control'] = 'no-store, max-age=0'
     return response

@@ -28,7 +28,6 @@ log = logging.getLogger('pneumovision')
 
 
 def csv_safe(value):
-    # Prevent spreadsheet formula interpretation of untrusted archive filenames.
     if isinstance(value, str) and (value.lstrip().startswith(('=', '+', '-', '@')) or value.startswith(('\t','\r','\n'))):
         return "'" + value
     return value
@@ -56,7 +55,6 @@ def candidates(archive):
         raise ValueError('ZIP exceeds 200 MiB of uncompressed data.')
     chosen = []
     for i in entries:
-        # Never extract archive paths. Only read regular image members by ZipInfo.
         name = PurePosixPath(i.filename.replace('\\','/'))
         if i.is_dir() or '__MACOSX' in name.parts or name.name.startswith('._'):
             continue
@@ -102,7 +100,6 @@ def process_batch(raw, model_id, analyze):
                         mask = decode_png(prediction['images']['mask'])
                         overlay = composite(prediction['images'])
                     except (ValueError, OSError, RuntimeError, zipfile.BadZipFile, NotImplementedError) as e:
-                        # Invalid inputs get explicit errors; model internals stay in server logs.
                         if isinstance(e, ValueError):
                             row['error'] = str(e)[:500]
                         else:

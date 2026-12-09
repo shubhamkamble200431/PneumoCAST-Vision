@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from ptxseg.utils import abspath, apply_overrides, enter_project_root, load_config  # noqa: E402
+from ptxseg.utils import abspath, apply_overrides, enter_project_root, load_config
 
 
 def run(cmd):

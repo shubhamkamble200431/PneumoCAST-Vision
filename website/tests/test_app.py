@@ -8,7 +8,6 @@ import app as server
 
 class Synthetic(torch.nn.Module):
     def forward(self, x):
-        # Deliberately artificial, NOT a trained medical model.
         return {'mask': (x > 127).to(torch.uint8)}
 
 

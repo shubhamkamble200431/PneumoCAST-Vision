@@ -94,7 +94,7 @@ class GlobalContextTransformer(nn.Module):
         b, c, h, w = x.shape
         t = self.inp(x)
         t = t + self.pos(t)
-        t = t.flatten(2).transpose(1, 2)          # B, HW, D
+        t = t.flatten(2).transpose(1, 2)
         t = self.encoder(t)
         t = t.transpose(1, 2).reshape(b, -1, h, w)
         return x + self.gamma * self.out(t)
@@ -134,14 +134,12 @@ class PneumoCASTLiteNet(nn.Module):
         deep_ch = enc_ch[-1]
         self.gct = GlobalContextTransformer(deep_ch, gct_dim, gct_depth, gct_heads, dropout=dropout) if use_gct else nn.Identity()
 
-        # image-level presence head (CGI)
         if use_cls_head:
             self.cls_head = nn.Sequential(nn.Linear(deep_ch * 2, 256), nn.ReLU(inplace=True),
                                           nn.Dropout(0.3), nn.Linear(256, 1))
 
-        # decoder: one stage per skip feature, then plain upsampling stages
-        skips = enc_ch[:-1][::-1]                          # deep to shallow
-        n_up_extra = int(round(math.log2(reductions[0])))  # stride of shallowest skip
+        skips = enc_ch[:-1][::-1]
+        n_up_extra = int(round(math.log2(reductions[0])))
         n_stages = len(skips) + n_up_extra
         dec_ch = list(decoder_channels)
         while len(dec_ch) < n_stages:
@@ -155,7 +153,6 @@ class PneumoCASTLiteNet(nn.Module):
             cin = dec_ch[i]
         self.n_skips = len(skips)
 
-        # deep supervision heads (all but the last stage)
         if deep_supervision:
             self.aux_heads = nn.ModuleList([nn.Conv2d(c, 1, 1) for c in dec_ch[:-1]])
 
@@ -170,7 +167,6 @@ class PneumoCASTLiteNet(nn.Module):
         self._init_heads()
 
     def _init_heads(self):
-        # start with a low positive prior (pneumothorax pixels are rare)
         prior = -4.0
         nn.init.constant_(self.seg_head[-1].bias, prior)
         if self.deep_supervision:

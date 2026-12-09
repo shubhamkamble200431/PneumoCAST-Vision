@@ -1,5 +1,3 @@
-# Further param-reduction ablation on PneumoCAST-Lite (19.95M baseline): pneumocast_lite_effnetv2rwt
-# Change vs PneumoCAST-Lite baseline: {'encoder': 'efficientnetv2_rw_t.ra2_in1k'}
 experiment: pneumocast_lite_effnetv2rwt
 output_root: runs
 seeds:

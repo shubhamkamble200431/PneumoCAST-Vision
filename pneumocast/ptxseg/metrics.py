@@ -40,7 +40,7 @@ def gate_scores(cls_prob, max_prob, mode):
         return cls_prob
     if mode == "max" or cls_prob is None:
         return max_prob
-    return 0.5 * (cls_prob + max_prob)  # "mean"
+    return 0.5 * (cls_prob + max_prob)
 
 
 def postprocess(prob_u8, gate_score, params):
@@ -83,9 +83,7 @@ def search_postprocessing(probs, gts, cls_probs, max_probs, grid, log=print):
     pixel_thrs = list(grid["pixel_thrs"])
     gate_thrs = np.asarray(grid["gate_thrs"], dtype=np.float64)
 
-    # dice when the mask is forced empty
     dice_empty = np.where(labels, 0.0, 1.0)
-    # seg_dice[t, a, i]: dice of image i with pixel thr t and min area a (no gating)
     seg_dice = np.zeros((len(pixel_thrs), len(min_areas), n), dtype=np.float32)
     for ti, t in enumerate(pixel_thrs):
         thr = int(round(t * 255))

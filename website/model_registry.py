@@ -74,7 +74,6 @@ class Registry:
         if model_id in self.cache:
             return self.cache[model_id], 0.0, False
         start = time.perf_counter()
-        # Keep one model resident to avoid exhausting GPU memory as models are switched.
         self.cache.clear()
         if self.device.type == 'cuda':
             torch.cuda.empty_cache()

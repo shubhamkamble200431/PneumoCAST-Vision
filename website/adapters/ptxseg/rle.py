@@ -23,7 +23,6 @@ def rle_decode(rle, height, width):
         pos += start
         flat[pos:pos + length] = 1
         pos += length
-    # column-major order: reshape as (width, height) and transpose
     return flat.reshape(width, height).T.copy()
 
 
@@ -37,7 +36,7 @@ def rle_decode_many(rles, height, width):
 
 def rle_encode(mask):
     """Encode a binary mask into the SIIM relative RLE ("-1" when empty)."""
-    flat = (np.asarray(mask) > 0).T.flatten().astype(np.uint8)  # column-major
+    flat = (np.asarray(mask) > 0).T.flatten().astype(np.uint8)
     if flat.sum() == 0:
         return "-1"
     padded = np.concatenate([[0], flat, [0]])

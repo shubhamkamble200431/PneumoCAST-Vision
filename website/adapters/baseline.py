@@ -30,7 +30,6 @@ def sync(device):
 
 
 def finish_mask(prob, threshold, area):
-    # Original reference pipeline: strict > threshold, 8-connected filtering.
     m=(prob > threshold).astype(np.uint8)
     if area>0 and m.any():
         k, labels, stats, _=cv2.connectedComponentsWithStats(m, connectivity=8)
@@ -69,7 +68,6 @@ class BaselineAdapter:
     @torch.inference_mode()
     def predict(self,gray):
         sync(self.device); t=time.perf_counter()
-        # Original preprocessing always uses INTER_AREA.
         x=cv2.resize(gray,(self.size,self.size),interpolation=cv2.INTER_AREA)
         x=prep(x[None],self.norm,self.device); sync(self.device); pre=(time.perf_counter()-t)*1000
         t=time.perf_counter()
@@ -79,7 +77,6 @@ class BaselineAdapter:
         prob=torch.sigmoid(out.float()).squeeze(0).squeeze(0).half().cpu().numpy(); sync(self.device)
         forward=(time.perf_counter()-t)*1000; t=time.perf_counter()
         if prob.shape!=(self.size,self.size) or not np.isfinite(prob).all(): raise ValueError('Invalid network output')
-        # Match torch half comparison semantics, including threshold rounding.
         mask=finish_mask(prob,np.float16(self.threshold),self.area)
         mask=cv2.resize(mask,gray.shape[::-1],interpolation=cv2.INTER_NEAREST)
         return {'mask':mask,'model_details':self.metadata,'stage_timing':{'preprocess_ms':pre,'forward_tta_ms':forward,'postprocess_ms':(time.perf_counter()-t)*1000}}

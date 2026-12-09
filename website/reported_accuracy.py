@@ -11,12 +11,8 @@ def manifest():
     return {m['id']:m for m in json.loads((ROOT/'selected_models.json').read_text(encoding='utf-8'))}
 
 def pneumocast_lite_test_row(m, row):
-    # Optional author-supplied test results for the exact selected RW-T run.
-    # No validation values are substituted for missing test results.
     checkpoint = ROOT / m['destination']
     sidecar = checkpoint.with_suffix('.results.json')
-    # Manuscript Table 10 (p. 36): exact RW-T seed 2026 at validation-tuned settings.
-    # No individual overlap or pixel-recall values are reported in that table.
     if m['seed'] == 2026 and m['sha256'] == '4296870058b84260c1a683432afdbf78f791b1aad0adee35bab215d421f68040':
         tp, fn, fp, tn = 166, 124, 19, 1063
         row['metrics'].update(case_recall=tp/(tp+fn), specificity=tn/(tn+fp), f1=2*tp/(2*tp+fp+fn))

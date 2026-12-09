@@ -41,7 +41,7 @@ class PTXLoss:
         parts["seg"] = total.detach()
         if "aux" in out and self.ds_w > 0:
             aux_total = 0.0
-            aux_list = out["aux"][::-1]  # finest first
+            aux_list = out["aux"][::-1]
             for i, a in enumerate(aux_list):
                 s = self.ds_scales[i] if i < len(self.ds_scales) else self.ds_scales[-1] * 0.5
                 aux_total = aux_total + s * seg_loss(a, mask, self.bce_w, self.dice_w, self.pos_weight)

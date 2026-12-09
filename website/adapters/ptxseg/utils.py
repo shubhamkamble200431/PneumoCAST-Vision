@@ -13,9 +13,6 @@ import torch
 import yaml
 
 
-# --------------------------------------------------------------------------
-# Config
-# --------------------------------------------------------------------------
 def load_config(path):
     with open(path, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
@@ -40,7 +37,7 @@ def apply_overrides(cfg, overrides):
 
 def _parse_value(value):
     v = yaml.safe_load(value)
-    if isinstance(v, str):  # YAML reads "1e-3" as text; convert numbers anyway
+    if isinstance(v, str):
         try:
             return int(v)
         except ValueError:
@@ -66,9 +63,6 @@ def load_json(path):
         return json.load(f)
 
 
-# --------------------------------------------------------------------------
-# Reproducibility
-# --------------------------------------------------------------------------
 def seed_everything(seed, deterministic=False):
     random.seed(seed)
     np.random.seed(seed)
@@ -95,9 +89,6 @@ def worker_init_fn(worker_id):
         pass
 
 
-# --------------------------------------------------------------------------
-# Logging
-# --------------------------------------------------------------------------
 class Logger:
     def __init__(self, path=None):
         self.path = path
@@ -112,9 +103,6 @@ class Logger:
                 f.write(line + "\n")
 
 
-# --------------------------------------------------------------------------
-# Device and mixed precision
-# --------------------------------------------------------------------------
 def get_device(pref="auto"):
     if pref == "cpu":
         return torch.device("cpu")
@@ -134,7 +122,6 @@ def get_amp_dtype(device, amp_cfg):
         return torch.bfloat16
     if amp_cfg == "fp16":
         return torch.float16
-    # auto
     if torch.cuda.is_bf16_supported():
         return torch.bfloat16
     return torch.float16
@@ -167,9 +154,6 @@ class autocast_ctx:
         return False
 
 
-# --------------------------------------------------------------------------
-# Exponential moving average of weights
-# --------------------------------------------------------------------------
 class ModelEMA:
     def __init__(self, model, decay=0.999):
         self.ema = copy.deepcopy(model).eval()
@@ -198,9 +182,6 @@ class ModelEMA:
         self.decay = sd.get("decay", self.decay)
 
 
-# --------------------------------------------------------------------------
-# Learning-rate schedule: linear warmup then cosine decay (per step)
-# --------------------------------------------------------------------------
 def warmup_cosine_lambda(total_steps, warmup_steps, min_ratio):
     def fn(step):
         if warmup_steps > 0 and step < warmup_steps:

@@ -16,12 +16,12 @@ import pandas as pd
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ptxseg.data import BalancedSampler, PTXDataset, load_meta, pos_frac_for_epoch  # noqa: E402
-from ptxseg.engine import train_one_epoch, validate_streaming  # noqa: E402
-from ptxseg.losses import PTXLoss  # noqa: E402
-from ptxseg.model import build_model  # noqa: E402
-from ptxseg.pipeline import default_workers, eval_loader, full_evaluation, make_loader  # noqa: E402
-from ptxseg.utils import (Logger, ModelEMA, abspath, enter_project_root, apply_overrides, count_parameters, get_amp_dtype,  # noqa: E402
+from ptxseg.data import BalancedSampler, PTXDataset, load_meta, pos_frac_for_epoch
+from ptxseg.engine import train_one_epoch, validate_streaming
+from ptxseg.losses import PTXLoss
+from ptxseg.model import build_model
+from ptxseg.pipeline import default_workers, eval_loader, full_evaluation, make_loader
+from ptxseg.utils import (Logger, ModelEMA, abspath, enter_project_root, apply_overrides, count_parameters, get_amp_dtype,
                           get_device, load_config, make_grad_scaler, python_info, save_yaml,
                           seed_everything, warmup_cosine_lambda)
 
@@ -72,7 +72,6 @@ def main():
         f"{torch.cuda.get_device_name(0) if device.type == 'cuda' else ''} | AMP {amp_dtype}")
     log(f"Run folder: {out_dir.resolve()}  seed={args.seed}")
 
-    # ---------------- data ----------------
     dcfg, tcfg = cfg["data"], cfg["train"]
     df = load_meta(dcfg["data_dir"], dcfg.get("max_per_split"), seed=0)
     train_df = df[df.split == "train"].reset_index(drop=True)
@@ -88,7 +87,6 @@ def main():
                                seed=args.seed, drop_last=True, persistent=True)
     val_loader, _ = eval_loader(cfg, df, "val", workers)
 
-    # ---------------- model ----------------
     model = build_model(cfg["model"]).to(device)
     log(f"PneumoCAST-Lite with encoder {cfg['model']['encoder']}: {count_parameters(model) / 1e6:.1f} M parameters")
     optimizer = torch.optim.AdamW(param_groups(model, tcfg["lr"], tcfg["encoder_lr"], tcfg["weight_decay"]))
@@ -153,7 +151,6 @@ def main():
 
     plot_history(history, out_dir / "training_curves.png")
 
-    # ---------------- final evaluation ----------------
     log("Training finished. Loading best checkpoint for validation tuning and test evaluation.")
     del train_loader
     ck = torch.load(best_path, map_location="cpu", weights_only=False)

@@ -22,7 +22,6 @@ class PowerMonitor:
             if self.handle is None and nv.nvmlDeviceGetCount()==1 and torch.cuda.device_count()==1:
                 self.handle=nv.nvmlDeviceGetHandleByIndex(0)
             if self.handle is None: raise RuntimeError('CUDA device could not be matched to NVML')
-            # MIG shares the physical board: refuse attribution when MIG is enabled.
             try: mig=nv.nvmlDeviceGetMigMode(self.handle)[0]
             except Exception: mig=0
             if mig: raise RuntimeError('MIG board power is shared; no isolated reading')
@@ -65,7 +64,6 @@ class PowerMonitor:
         elif self.method:
             self.stop_event.set(); self.thread.join(); self._sample()
             if len(self.samples)>=3 and duration>=1 and not self.reason:
-                # Clip to measured window; linear interpolation between observations.
                 import numpy as np
                 s=sorted(self.samples); ts,ws=zip(*s)
                 points=[self.t0]+[t for t in ts if self.t0<t<t1]+[t1]

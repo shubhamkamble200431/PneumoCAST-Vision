@@ -28,10 +28,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ptxseg.rle import rle_decode_many  # noqa: E402
+from ptxseg.rle import rle_decode_many
 
 
-# --------------------------------------------------------------------------
 def find_dir(root, name):
     for p in Path(root).rglob(name):
         if p.is_dir():
@@ -65,9 +64,6 @@ def safe_name(s):
     return "".join(ch if (ch.isalnum() or ch in "._-") else "_" for ch in str(s))
 
 
-# --------------------------------------------------------------------------
-# workers (top level so they work with Windows multiprocessing)
-# --------------------------------------------------------------------------
 def read_dicom(path):
     import pydicom
     warnings.filterwarnings("ignore", module="pydicom")
@@ -112,7 +108,6 @@ def process_one(job):
         mask_r = cv2.resize(mask.astype(np.float32), (size, size), interpolation=cv2.INTER_AREA)
         mask_r = (mask_r >= 0.5).astype(np.uint8)
         if mask.any() and not mask_r.any():
-            # keep tiny lesions alive after downsizing
             mask_r = (cv2.resize(mask, (size, size), interpolation=cv2.INTER_NEAREST) > 0).astype(np.uint8)
         fname = safe_name(job["image_id"]) + ".png"
         cv2.imwrite(os.path.join(job["out_dir"], "images", fname), img_r)
@@ -122,7 +117,7 @@ def process_one(job):
                "source_split": job["source_split"], "source_file": job["src"]}
         row.update(meta)
         return row
-    except Exception as e:  # report and continue
+    except Exception as e:
         return {"error": f"{job.get('src')}: {e}"}
 
 
@@ -139,14 +134,12 @@ def check_png_vs_rle(job):
     return 2.0 * np.logical_and(a, b).sum() / (a.sum() + b.sum())
 
 
-# --------------------------------------------------------------------------
 def build_jobs_png(raw_dir, rle_table, out_dir, size):
     img_dir = find_dir(raw_dir, "png_images")
     mask_dir = find_dir(raw_dir, "png_masks")
     if img_dir is None or mask_dir is None:
         raise FileNotFoundError("png_images / png_masks folders not found under " + str(raw_dir))
     print(f"PNG layout: images={img_dir}  masks={mask_dir}")
-    # map new_filename -> original ImageId using the stage_1 csv files
     name_to_id = {}
     for csv in list(Path(raw_dir).rglob("stage_1_*_images.csv")):
         d = pd.read_csv(csv)
@@ -241,7 +234,6 @@ def main():
     ap.add_argument("--split-seed", type=int, default=2026)
     ap.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 1)))
     args = ap.parse_args()
-    # relative paths are relative to the project folder (where this file lives)
     here = Path(__file__).resolve().parent
     def _p(x):
         x = Path(x).expanduser()
@@ -277,7 +269,6 @@ def main():
     if not jobs:
         sys.exit("No labelled images found. Check --raw-dir and the guide.")
 
-    # validate the RLE decoding against the PNG masks when both exist
     if source == "png":
         both = [j for j in jobs if j["rles"] is not None and j["png_mask"]]
         if both:
@@ -302,7 +293,7 @@ def main():
     try:
         from tqdm import tqdm
     except ImportError:
-        tqdm = lambda x, **k: x  # noqa: E731
+        tqdm = lambda x, **k: x
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         for r in tqdm(ex.map(process_one, jobs, chunksize=16), total=len(jobs)):
             (errors if "error" in r else rows).append(r)

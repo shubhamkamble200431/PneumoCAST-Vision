@@ -24,9 +24,9 @@ class UNetResNet50(nn.Module):
     def __init__(self, pretrained=True):
         super().__init__()
         enc = resnet50(weights="IMAGENET1K_V1" if pretrained else None)
-        self.stem = nn.Sequential(enc.conv1, enc.bn1, enc.relu)  # /2, 64
+        self.stem = nn.Sequential(enc.conv1, enc.bn1, enc.relu)
         self.pool = enc.maxpool
-        self.l1, self.l2, self.l3, self.l4 = enc.layer1, enc.layer2, enc.layer3, enc.layer4  # 256/4, 512/8, 1024/16, 2048/32
+        self.l1, self.l2, self.l3, self.l4 = enc.layer1, enc.layer2, enc.layer3, enc.layer4
         self.u4, self.u3 = UpBlock(2048, 1024, 512), UpBlock(512, 512, 256)
         self.u2, self.u1 = UpBlock(256, 256, 128), UpBlock(128, 64, 64)
         self.out = nn.Conv2d(64, 1, 1)
@@ -42,11 +42,11 @@ class UNetEfficientNetB4(nn.Module):
     def __init__(self, pretrained=True):
         super().__init__()
         f = efficientnet_b4(weights="IMAGENET1K_V1" if pretrained else None).features
-        self.s0 = f[0]          # /2, 48
-        self.s1 = f[1:3]        # /4, 32
-        self.s2 = f[3]          # /8, 56
-        self.s3 = f[4:6]        # /16, 160
-        self.s4 = f[6:9]        # /32, 1792
+        self.s0 = f[0]
+        self.s1 = f[1:3]
+        self.s2 = f[3]
+        self.s3 = f[4:6]
+        self.s4 = f[6:9]
         self.u4, self.u3 = UpBlock(1792, 160, 512), UpBlock(512, 56, 256)
         self.u2, self.u1 = UpBlock(256, 32, 128), UpBlock(128, 48, 64)
         self.out = nn.Conv2d(64, 1, 1)

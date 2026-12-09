@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ptxseg.pipeline import full_evaluation, load_run_models  # noqa: E402
-from ptxseg.utils import Logger, abspath, enter_project_root, apply_overrides, get_amp_dtype, get_device  # noqa: E402
+from ptxseg.pipeline import full_evaluation, load_run_models
+from ptxseg.utils import Logger, abspath, enter_project_root, apply_overrides, get_amp_dtype, get_device
 
 
 def main():

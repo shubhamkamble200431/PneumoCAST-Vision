@@ -15,12 +15,6 @@ from torch.utils.data import Dataset, Sampler
 cv2.setNumThreads(0)
 
 
-# --------------------------------------------------------------------------
-# Multi-View Intensity Encoding (MVIE)
-#   channel 0: the radiograph itself
-#   channel 1: CLAHE (local contrast, makes faint pleural lines visible)
-#   channel 2: high-pass "pleural line" map (image minus a large blur)
-# --------------------------------------------------------------------------
 def make_views(gray, multi_view=True, clahe_clip=2.0, clahe_grid=8, hp_sigma_frac=1 / 64):
     g = gray.astype(np.float32) / 255.0
     if not multi_view:
@@ -46,9 +40,6 @@ def boundary_map(mask, width):
     return ((dil - ero) > 0).astype(np.float32)
 
 
-# --------------------------------------------------------------------------
-# Augmentation (geometric ops applied identically to image and mask)
-# --------------------------------------------------------------------------
 class Augmenter:
     def __init__(self, cfg):
         self.cfg = cfg or {}
@@ -88,9 +79,6 @@ class Augmenter:
         return img, mask
 
 
-# --------------------------------------------------------------------------
-# Dataset
-# --------------------------------------------------------------------------
 class PTXDataset(Dataset):
     """Reads prepared PNG images/masks listed in meta.csv."""
 
@@ -130,7 +118,6 @@ class PTXDataset(Dataset):
     def __getitem__(self, i):
         img, mask = self._load(i)
         if self.train:
-            # np.random is seeded per worker (worker_init_fn) from the run seed
             rng = np.random.default_rng(np.random.randint(0, 2**31 - 1))
             img, mask = self.aug(img, mask, rng)
         x = make_views(img, self.multi_view)
@@ -145,10 +132,6 @@ class PTXDataset(Dataset):
         return out
 
 
-# --------------------------------------------------------------------------
-# Curriculum balanced sampler: controls the fraction of positive images per
-# epoch (high at the start, then decays towards the natural prevalence).
-# --------------------------------------------------------------------------
 class BalancedSampler(Sampler):
     def __init__(self, labels, num_samples=None, pos_frac=0.5, seed=0):
         labels = np.asarray(labels).astype(int)

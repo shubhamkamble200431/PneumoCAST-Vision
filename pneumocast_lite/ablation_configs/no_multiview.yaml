@@ -1,5 +1,3 @@
-# Further param-reduction ablation on PneumoCAST-Lite (19.95M baseline): pneumocast_lite_no_multiview
-# Change vs PneumoCAST-Lite baseline: {'multi_view': False}
 experiment: pneumocast_lite_no_multiview
 output_root: runs
 seeds:

@@ -18,7 +18,6 @@ from .utils import save_json, worker_init_fn
 def default_workers(cfg_value):
     if cfg_value is not None and str(cfg_value) != "auto":
         return int(cfg_value)
-    # Windows starts workers with "spawn" which is slower; keep it moderate
     return 2 if platform.system() == "Windows" else 4
 
 
@@ -47,7 +46,6 @@ def search_grid(cfg):
         "pixel_thrs": pp["pixel_thrs"],
         "gate_thrs": pp["gate_thrs"],
         "gate_modes": pp["gate_modes"],
-        # min areas are given at the original 1024x1024 resolution
         "min_areas": [int(round(a * scale)) for a in pp["min_areas_1024"]],
     }
 
@@ -69,7 +67,7 @@ def load_run_models(run_dirs, device):
 def draw_overlay(gray, gt, pred, title=None):
     rgb = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
     over = rgb.copy()
-    over[pred > 0] = (0.5 * over[pred > 0] + 0.5 * np.array([0, 215, 255])).astype(np.uint8)  # yellow fill
+    over[pred > 0] = (0.5 * over[pred > 0] + 0.5 * np.array([0, 215, 255])).astype(np.uint8)
     for m, col in ((gt, (255, 80, 0)), (pred, (0, 0, 255))):
         if m is not None and m.any():
             cnts, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)

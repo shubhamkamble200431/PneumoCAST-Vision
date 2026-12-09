@@ -21,11 +21,11 @@ import pandas as pd
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from ptxseg.engine import _max_prob, forward_probs  # noqa: E402
-from ptxseg.metrics import gate_scores, remove_small  # noqa: E402
-from ptxseg.pipeline import draw_overlay, load_run_models, preprocess_for_inference  # noqa: E402
-from ptxseg.rle import rle_encode  # noqa: E402
-from ptxseg.utils import abspath, enter_project_root, get_amp_dtype, get_device, load_json, save_json  # noqa: E402
+from ptxseg.engine import _max_prob, forward_probs
+from ptxseg.metrics import gate_scores, remove_small
+from ptxseg.pipeline import draw_overlay, load_run_models, preprocess_for_inference
+from ptxseg.rle import rle_encode
+from ptxseg.utils import abspath, enter_project_root, get_amp_dtype, get_device, load_json, save_json
 
 warnings.filterwarnings("ignore", module="pydicom")
 
@@ -67,7 +67,7 @@ def main():
     amp_dtype = get_amp_dtype(device, cfg["train"].get("amp", "auto"))
     size = cfg["data"]["image_size"]
     mv = cfg["model"].get("multi_view", True)
-    min_area_model = int(params["min_area"])  # already at model resolution
+    min_area_model = int(params["min_area"])
     print(f"Post-processing: {params}")
 
     inp = Path(args.input)

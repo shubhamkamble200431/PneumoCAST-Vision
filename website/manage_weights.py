@@ -29,7 +29,6 @@ def verify(path, item):
 
 
 def build(source, output):
-    # Source is the root of the original working installation.
     for item in MANIFEST:
         verify(source / item['destination'], item)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -46,7 +45,6 @@ def build(source, output):
 
 
 def install(archive, replace=False):
-    # Read only explicitly named members; never extract arbitrary archive paths.
     with ZipFile(archive) as z:
         names = z.namelist()
         for item in MANIFEST:
